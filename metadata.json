@@ -1,0 +1,6 @@
+{
+  "name": "Zentora Mail",
+  "description": "Zentora Mail and Zentora Account with multi-step authentication, 2-Step Verification, and live encrypted messaging by Zentora CLC.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

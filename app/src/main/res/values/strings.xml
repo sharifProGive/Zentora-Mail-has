@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">Zentora Mail</string>
+    <string name="brand_wordmark">Zentora</string>
+    <string name="brand_org">Zentora • Zentora CLC</string>
+    <string name="nav_inbox">Inbox</string>
+    <string name="nav_sent">Sent</string>
+    <string name="nav_security">Account &amp; Security</string>
+    <string name="search_mail_placeholder">Search in mail</string>
+    <string name="action_sign_in">Sign in</string>
+    <string name="action_create_account">Create account</string>
+    <string name="action_next">Next</string>
+    <string name="action_verify">Verify</string>
+    <string name="action_back">Back</string>
+    <string name="action_compose">Compose</string>
+    <string name="action_send">Send</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="empty_inbox">No messages yet</string>
+    <string name="empty_sent">No sent messages yet</string>
+    <string name="empty_search">No matching messages</string>
+    <string name="cd_brand_mark">Zentora mark</string>
+    <string name="cd_menu">Open navigation drawer</string>
+    <string name="cd_account">Account and security</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_compose">Compose message</string>
+    <string name="cd_send">Send message</string>
+    <string name="cd_copy">Copy to clipboard</string>
+    <string name="cd_toggle_password">Toggle password visibility</string>
+</resources>
