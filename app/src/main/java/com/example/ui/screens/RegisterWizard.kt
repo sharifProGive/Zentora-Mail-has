@@ -37,17 +37,12 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
+import android.app.DatePickerDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -70,6 +65,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -86,6 +82,8 @@ import com.example.ui.theme.ZentoraThemeTokens
 import com.example.ui.viewmodel.MainViewModel
 import com.example.ui.viewmodel.UsernameAvailability
 import com.example.util.AvatarImageUtil
+import java.util.Calendar
+import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -96,7 +94,6 @@ private val GenderOptions = listOf(
     "Prefer not to say"
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegisterWizard(
     initialUsername: String,
@@ -738,52 +735,68 @@ fun RegisterWizard(
         }
     }
 
-    if (showDatePicker) {
-        val initialMillis = AvatarImageUtil.parseIsoDateToUtcMillis(dobIso)
-        val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
-        DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
-            colors = DatePickerDefaults.colors(containerColor = colors.searchSurface),
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        datePickerState.selectedDateMillis?.let { millis ->
-                            dobIso = AvatarImageUtil.formatUtcMillisToIsoDate(millis)
-                        }
-                        showDatePicker = false
-                    },
-                    modifier = Modifier.testTag("dob_picker_confirm_button")
-                ) {
-                    Text(text = "Select", color = colors.accentBlue)
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { showDatePicker = false },
-                    modifier = Modifier.testTag("dob_picker_cancel_button")
-                ) {
-                    Text(text = "Cancel", color = colors.textSecondary)
+    // Native Android date picker in spinner mode.
+    LaunchedEffect(showDatePicker) {
+        if (showDatePicker) {
+            val today = Calendar.getInstance()
+            val initialDate = Calendar.getInstance().apply {
+                val parts = dobIso.split("-")
+                if (parts.size == 3) {
+                    val parsedYear = parts[0].toIntOrNull()
+                    val parsedMonth = parts[1].toIntOrNull()
+                    val parsedDay = parts[2].toIntOrNull()
+
+                    if (parsedYear != null && parsedMonth != null && parsedDay != null &&
+                        parsedMonth in 1..12 && parsedDay in 1..31
+                    ) {
+                        set(parsedYear, parsedMonth - 1, parsedDay, 12, 0, 0)
+                    } else {
+                        set(
+                            today.get(Calendar.YEAR) - 13,
+                            today.get(Calendar.MONTH),
+                            today.get(Calendar.DAY_OF_MONTH),
+                            12, 0, 0
+                        )
+                    }
+                } else {
+                    set(
+                        today.get(Calendar.YEAR) - 13,
+                        today.get(Calendar.MONTH),
+                        today.get(Calendar.DAY_OF_MONTH),
+                        12, 0, 0
+                    )
                 }
             }
-        ) {
-            DatePicker(
-                state = datePickerState,
-                colors = DatePickerDefaults.colors(
-                    containerColor = colors.searchSurface,
-                    titleContentColor = colors.textPrimary,
-                    headlineContentColor = colors.textPrimary,
-                    weekdayContentColor = colors.textMuted,
-                    dayContentColor = colors.textPrimary,
-                    selectedDayContainerColor = colors.accentBlue,
-                    selectedDayContentColor = colors.accentBlueOn,
-                    todayContentColor = colors.accentBlue,
-                    todayDateBorderColor = colors.accentBlue,
-                    yearContentColor = colors.textPrimary,
-                    selectedYearContainerColor = colors.accentBlue,
-                    selectedYearContentColor = colors.accentBlueOn,
-                    navigationContentColor = colors.textPrimary
-                )
+
+            val picker = DatePickerDialog(
+                context,
+                { _, year, month, dayOfMonth ->
+                    dobIso = String.format(
+                        Locale.US,
+                        "%04d-%02d-%02d",
+                        year,
+                        month + 1,
+                        dayOfMonth
+                    )
+                },
+                initialDate.get(Calendar.YEAR),
+                initialDate.get(Calendar.MONTH),
+                initialDate.get(Calendar.DAY_OF_MONTH)
             )
+
+            picker.setTitle("Set date")
+            picker.datePicker.maxDate = today.timeInMillis
+            picker.datePicker.calendarViewShown = false
+            picker.datePicker.spinnersShown = true
+
+            picker.setButton(DatePickerDialog.BUTTON_POSITIVE, "SET", picker)
+            picker.setButton(DatePickerDialog.BUTTON_NEGATIVE, "CANCEL", picker)
+
+            picker.setOnDismissListener {
+                showDatePicker = false
+            }
+
+            picker.show()
         }
     }
 }
